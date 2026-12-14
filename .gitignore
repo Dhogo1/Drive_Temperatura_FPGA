@@ -1,0 +1,39 @@
+# --- Quartus: arquivos gerados ---
+quartus/db/
+quartus/incremental_db/
+quartus/output_files/
+quartus/simulation/
+quartus/greybox_tmp/
+quartus/hc_output/
+quartus/.qsys_edit/
+quartus/*.qws
+quartus/*.qdf
+quartus/*.done
+quartus/*.rpt
+quartus/*.summary
+quartus/*.smsg
+quartus/*.jdi
+quartus/*.pin
+quartus/*.sld
+quartus/*.cdf
+quartus/*_assignment_defaults.qdf
+quartus/c5_pin_model_dump.txt
+*.bak
+
+# Mantem o bitstream final se quiserem versionar uma release:
+# !quartus/output_files/*.sof
+
+# --- Simulacao ---
+sim/work/
+sim/transcript
+sim/*.wlf
+sim/*.vcd
+sim/*.vvp
+sim/modelsim.ini
+sim/vsim.wlf
+
+# --- Sistema / editores ---
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
