@@ -1,24 +1,31 @@
-# Simulacao com Icarus Verilog (Linux / WSL)
-#   make        -> compila e roda o testbench
-#   make wave   -> abre o GTKWave
+# Simulacao com Icarus Verilog (Linux / WSL / CI)
+#   make        -> roda todos os testbenches; sai com erro se algum falhar
+#   make wave   -> abre o GTKWave do testbench principal
 #   make clean
 
 RTL = ../rtl/sync_2ff.v ../rtl/debounce.v ../rtl/tick_gen.v \
       ../rtl/fsm_controle.v ../rtl/hex7seg.v ../rtl/drive_temperatura_top.v
-TB  = tb_drive_temperatura.v
 
-all: sim
+TBS = tb_drive_temperatura tb_parametros
 
-tb.vvp: $(RTL) $(TB)
-	iverilog -g2005 -Wall -o $@ $(TB) $(RTL)
+all: test
 
-sim: tb.vvp
-	vvp -n tb.vvp
+%.vvp: %.v $(RTL)
+	iverilog -g2005 -Wall -Wno-timescale -o $@ $< $(RTL)
 
-wave: sim
+# Cada testbench imprime "RESULTADO: PASSOU"; qualquer outra coisa reprova.
+test: $(addsuffix .vvp,$(TBS))
+	@set -e; for tb in $(TBS); do \
+	    echo "=== $$tb ==="; \
+	    vvp -n $$tb.vvp | tee $$tb.log; \
+	    grep -q "RESULTADO: PASSOU" $$tb.log || { echo "*** $$tb REPROVADO ***"; exit 1; }; \
+	done; \
+	echo "Todos os testbenches passaram."
+
+wave: test
 	gtkwave tb_drive_temperatura.vcd &
 
 clean:
-	rm -f tb.vvp *.vcd
+	rm -f *.vvp *.vcd *.log
 
-.PHONY: all sim wave clean
+.PHONY: all test wave clean
