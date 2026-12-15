@@ -37,3 +37,6 @@ sim/vsim.wlf
 Thumbs.db
 .vscode/
 *.swp
+
+# Logs de simulacao
+sim/*.log

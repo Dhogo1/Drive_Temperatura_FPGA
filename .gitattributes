@@ -1,0 +1,23 @@
+# Normaliza fim de linha: o repositorio guarda LF; o Git converte na
+# entrada, entao CRLF gravado pelo Quartus/Windows nao gera diff falso.
+* text=auto eol=lf
+
+# Scripts do Windows precisam de CRLF
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Arquivos binarios (nunca converter nem fazer diff de texto)
+*.sof  binary
+*.pof  binary
+*.jic  binary
+*.rbf  binary
+*.qar  binary
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.zip  binary
+*.docx binary
+*.xlsx binary
+*.kicad_pcb text
+*.asc  text
