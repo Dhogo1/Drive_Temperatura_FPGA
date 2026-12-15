@@ -1,0 +1,28 @@
+# Roda os testbenches a cada push e pull request.
+# Se algum teste falhar, o check fica vermelho e o PR nao deve ser mesclado.
+name: Simulacao
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  testbench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - name: Rodar testbenches
+        run: make -C sim test
+
+      - name: Guardar logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-simulacao
+          path: sim/*.log
