@@ -1,5 +1,7 @@
 # Drive_Temperatura_FPGA
 
+[![Simulacao](https://github.com/Dhogo1/Drive_Temperatura_FPGA/actions/workflows/simulacao.yml/badge.svg)](https://github.com/Dhogo1/Drive_Temperatura_FPGA/actions/workflows/simulacao.yml)
+
 Projeto 01 do **Roteiro de Laboratório 02 – Modelagem de Sistemas Digitais com HDL e FPGA** (THR 2026/2, EST/UEA).
 
 Sistema digital baseado em **máquina de estados finitos (FSM)**, escrito em Verilog, para a placa **Terasic DE10-Lite (Intel MAX 10)**. Um sensor de temperatura **LM35**, condicionado por um **LM358** em modo comparador, aciona uma **ventoinha** através de uma chave transistorizada. Quando a temperatura volta ao normal, a ventoinha continua ligada por **20 s ou 10 s**, com contagem regressiva nos displays.
@@ -13,7 +15,9 @@ Sistema digital baseado em **máquina de estados finitos (FSM)**, escrito em Ver
 | Fim da contagem | a FSM verifica o sensor de novo e o ciclo se repete |
 | `KEY0` pressionado | display `00`, `CONTROLE = 0` |
 
-Detalhes da FSM em [`docs/fsm.md`](docs/fsm.md). Os níveis lógicos esperados nos pinos externos estão em [`docs/interface_hardware.md`](docs/interface_hardware.md).
+Detalhes da FSM em [`docs/fsm.md`](docs/fsm.md). A pinagem completa está em [`docs/pinagem.md`](docs/pinagem.md), e os níveis lógicos esperados nos pinos externos, em [`docs/interface_hardware.md`](docs/interface_hardware.md).
+
+**Primeira vez no projeto?** Leia o [`CONTRIBUTING.md`](CONTRIBUTING.md): ele explica a configuração do Git, o fluxo de branches e o padrão de commits.
 
 ## Mapeamento na DE10-Lite
 
@@ -45,39 +49,53 @@ Drive_Temperatura_FPGA/
 │   ├── debounce.v               # filtro do sensor
 │   └── hex7seg.v                # decodificador 7 segmentos (ativo em 0)
 ├── sim/
-│   ├── tb_drive_temperatura.v   # testbench autoverificável
+│   ├── tb_drive_temperatura.v   # testbench principal (autoverificável)
+│   ├── tb_parametros.v          # RETRIGGER e polaridades invertidas
 │   ├── run_modelsim.do          # script ModelSim/Questa
-│   └── Makefile                 # Icarus Verilog (Linux/WSL)
-├── quartus/
-│   ├── Drive_Temperatura_FPGA.qpf
-│   ├── Drive_Temperatura_FPGA.qsf   # dispositivo + pinos
-│   └── drive_temperatura.sdc        # restrição de clock 50 MHz
-└── docs/
-    ├── fsm.md
-    └── interface_hardware.md
+│   └── Makefile                 # Icarus Verilog (Linux/WSL/CI)
+├── quartus/                     # .qpf, .qsf (pinos), .sdc (clock)
+├── scripts/                     # compilar.ps1 / compilar.sh
+├── docs/
+│   ├── fsm.md
+│   ├── pinagem.md
+│   ├── interface_hardware.md
+│   └── hardware/                # esquemáticos e cálculos (equipe de hardware)
+├── .github/                     # CI de simulação e templates de PR/issue
+├── CONTRIBUTING.md
+├── .gitattributes               # fim de linha padronizado (LF)
+└── .editorconfig                # indentação padronizada
 ```
 
 ## Como compilar e gravar
 
-1. Abra `quartus/Drive_Temperatura_FPGA.qpf` no Quartus Prime Lite (versão 18.1 ou mais recente).
-2. Rode **Processing → Start Compilation**.
-3. Confira os pinos em **Assignments → Pin Planner**.
-4. Grave `quartus/output_files/Drive_Temperatura_FPGA.sof` com o **Programmer** (USB-Blaster).
+**Versão usada pela equipe: Quartus Prime Lite 25.1std.**
+
+Pela interface gráfica:
+1. Abra `quartus/Drive_Temperatura_FPGA.qpf`.
+2. Rode **Processing → Start Compilation** (Ctrl+L).
+3. Grave `quartus/output_files/Drive_Temperatura_FPGA.sof` com o **Programmer**.
+
+Pela linha de comando (PowerShell, na raiz do repositório):
+```powershell
+.\scripts\compilar.ps1            # compila e mostra o resumo
+.\scripts\compilar.ps1 -Gravar    # compila e grava a placa
+```
 
 ## Simulação
 
-O testbench usa constantes reduzidas (`CLK_HZ = 1000`, ou seja, 1 s = 1000 ciclos) e verifica sozinho: reset, filtro de glitch, as contagens de 20 s e 10 s, o retorno ao estado ATIVO, o reset no meio da contagem e o modo teste.
+Os testbenches usam constantes reduzidas (`CLK_HZ = 1000`, ou seja, 1 s = 1000 ciclos) e verificam sozinhos: reset, filtro de glitch, as contagens de 20 s e 10 s, o retorno ao estado ATIVO, o reset no meio da contagem, o modo teste, o rearme (`RETRIGGER`) e as polaridades invertidas. A cada push, o GitHub Actions roda os mesmos testes.
 
 **ModelSim / Questa:**
 ```tcl
 cd sim
-do run_modelsim.do
+do run_modelsim.do                 ;# testbench principal, com ondas
+do run_modelsim.do tb_parametros   ;# variações de parâmetro
 ```
 
 **Icarus Verilog (Linux/WSL):**
 ```bash
 cd sim
-make          # imprime "RESULTADO: PASSOU (22 verificacoes)"
+make          # roda os 2 testbenches; termina com erro se algum falhar
 make wave     # abre no GTKWave
 ```
 
@@ -92,16 +110,31 @@ make wave     # abre no GTKWave
 | `SENSOR_ACTIVE_HIGH` | 1 | 0 se o comparador for invertido |
 | `CONTROLE_ACTIVE_HIGH` | 1 | 0 se o drive da ventoinha for ativo em 0 |
 
+## Relatório de síntese
+
+Quartus Prime Lite 25.1std, compilação de 14/12/2026:
+
+| Item | Resultado |
+|---|---|
+| Dispositivo | MAX 10 — 10M50DAF484C7G |
+| Elementos lógicos | 204 / 49.760 (< 1 %) |
+| Registradores | 66 |
+| Pinos | 73 / 360 (20 %) |
+| Memória / multiplicadores / PLL | 0 |
+| Timing (50 MHz) | atendido, com setup slack de 14,99 ns no pior caso |
+
 ## Itens da apresentação
 
-- [ ] Simulação no ModelSim (`sim/run_modelsim.do`)
-- [ ] Relatório de síntese: elementos lógicos e pinos (Compilation Report → Flow Summary)
+- [x] Simulação (`sim/`, ModelSim ou Icarus)
+- [x] Relatório de síntese (seção acima)
 - [ ] Demonstração na placa, primeiro em modo teste (SW9) e depois com o LM35
-- [ ] Circuitos analógicos e dimensionamento (parte de hardware da equipe)
+- [ ] Circuitos analógicos e dimensionamento (`docs/hardware/`)
 
 ## Equipe
 
 | Integrante | Responsabilidade |
 |---|---|
 | Diogo de Mello Silva | Verilog / firmware |
-| _a preencher_ | |
+| _a preencher_ | circuito LM35 + LM358 |
+| _a preencher_ | drive da ventoinha |
+| _a preencher_ | apresentação / relatório |

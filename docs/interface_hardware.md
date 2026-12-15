@@ -2,17 +2,9 @@
 
 Este documento descreve **o que o Verilog espera** nos dois pinos externos. O dimensionamento do circuito analógico (LM35 + LM358 e chave transistorizada da ventoinha) fica na documentação da parte de hardware da equipe.
 
-## Pinagem usada (header JP1 da DE10-Lite)
+## Pinagem
 
-| Sinal | GPIO | Pino FPGA | Pino JP1 | Direção |
-|---|---|---|---|---|
-| `GPIO_SENSOR` | GPIO[0] | PIN_V10 | 1 | entrada |
-| `GPIO_CONTROLE` | GPIO[1] | PIN_W10 | 2 | saída |
-| GND | — | — | 12 ou 30 | — |
-| 3,3 V | — | — | 29 | — |
-| 5 V | — | — | 11 | — |
-
-> Confira a pinagem no *DE10-Lite User Manual* (seção do header 2x20) antes de ligar qualquer fio.
+Veja a tabela completa em [`pinagem.md`](pinagem.md). Resumo: `GPIO_SENSOR` fica no JP1 pino 1 (PIN_V10), `GPIO_CONTROLE` no JP1 pino 2 (PIN_W10), e o GND no JP1 pino 12 ou 30.
 
 ## Entrada `GPIO_SENSOR`
 
@@ -28,6 +20,7 @@ Este documento descreve **o que o Verilog espera** nos dois pinos externos. O di
 - Corrente de saída configurada para 8 mA no `.qsf`. O pino **não** alimenta a ventoinha: ele só comanda a base/gate da chave transistorizada.
 - O terra da FPGA precisa ser **comum** ao do circuito da ventoinha.
 - Se o drive escolhido for ativo em 0 (ex.: PNP), troque `CONTROLE_ACTIVE_HIGH` para `0`.
+- Durante a gravação da FPGA, os pinos ficam em alta impedância (com pull-up fraco). Um resistor de pull-down na base do transistor garante que a ventoinha fique desligada nesse intervalo.
 
 ## Teste sem o circuito analógico
 
