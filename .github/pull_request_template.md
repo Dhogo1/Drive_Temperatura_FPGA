@@ -1,3 +1,6 @@
+<!-- PR e opcional neste projeto (a equipe sobe direto na main).
+     Use para mudancas grandes que precisam de revisao. -->
+
 ## O que muda
 
 <!-- Descreva em 1 a 3 frases. -->

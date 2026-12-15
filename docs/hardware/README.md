@@ -1,6 +1,6 @@
 # Hardware — circuitos analógicos
 
-Pasta da equipe de hardware. A pontuação extra exige apresentar **o funcionamento dos circuitos analógicos e o dimensionamento dos componentes**.
+Pasta da equipe de hardware: **Luiz Felipe** e **Elian Lima**. A pontuação extra exige apresentar **o funcionamento dos circuitos analógicos e o dimensionamento dos componentes**.
 
 ## O que colocar aqui
 
@@ -13,7 +13,7 @@ Pasta da equipe de hardware. A pontuação extra exige apresentar **o funcioname
 
 ## Contrato com o Verilog
 
-O que a FPGA espera em cada pino está descrito em [`../interface_hardware.md`](../interface_hardware.md). Se o circuito mudar a polaridade de algum sinal, avise quem cuida do Verilog para trocar `SENSOR_ACTIVE_HIGH` ou `CONTROLE_ACTIVE_HIGH`.
+O que a FPGA espera em cada pino está descrito em [`../interface_hardware.md`](../interface_hardware.md). Se o circuito mudar a polaridade de algum sinal, avise o Diogo (Verilog) para trocar `SENSOR_ACTIVE_HIGH` ou `CONTROLE_ACTIVE_HIGH`.
 
 ## Boas práticas para os arquivos
 

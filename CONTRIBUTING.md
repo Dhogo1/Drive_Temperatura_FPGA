@@ -31,20 +31,29 @@ O fim de linha já é tratado pelo arquivo `.gitattributes`, então não é prec
 
 ## 2. Fluxo de trabalho
 
-1. Atualize a `main` com `git pull`.
-2. Crie uma branch para a sua tarefa:
-   ```bash
-   git switch -c tipo/descricao-curta
-   ```
-   Tipos: `rtl/`, `tb/`, `hw/`, `docs/`, `fix/`. Exemplos: `hw/esquematico-lm358`, `fix/debounce-sensor`.
-3. Faça commits pequenos, um assunto por commit.
-4. Antes do push:
-   - `make -C sim test` (Linux/WSL), ou o `do run_modelsim.do` no ModelSim;
-   - compile no Quartus (`.\scripts\compilar.ps1`).
-5. `git push -u origin tipo/descricao-curta` e abra um **Pull Request** para a `main`.
-6. O check **Simulação** precisa ficar verde, e outra pessoa da equipe aprova antes do merge.
+A equipe trabalha **direto na `main`**. Como cada pessoa mexe numa área diferente (veja a seção 4), conflitos devem ser raros.
 
-**Não faça push direto na `main`.**
+1. **Antes de começar**, atualize o repositório:
+   ```bash
+   git pull --rebase
+   ```
+2. Faça commits pequenos, um assunto por commit.
+3. **Antes do push**, se você mexeu em `rtl/`, `sim/` ou `quartus/`:
+   - rode `make -C sim test` (Linux/WSL) ou `do run_modelsim.do` no ModelSim;
+   - compile no Quartus (`.\scripts\compilar.ps1`).
+
+   Mudanças só em `docs/` não precisam desses testes.
+4. Envie:
+   ```bash
+   git pull --rebase   # traz o que os colegas subiram, sem criar commit de merge
+   git push
+   ```
+   No VS Code, o botão **Sync Changes** faz pull + push. Para que ele use rebase, ative `git.rebaseWhenSync` nas configurações.
+5. Depois do push, confira na aba **Actions** do GitHub se o check **Simulação** ficou verde. Se ficou vermelho, corrija logo, porque a `main` é de todos.
+
+**Mudanças grandes ou arriscadas** (ex.: reestruturar a FSM, trocar pinos): use uma branch (`git switch -c rtl/descricao`) e abra um Pull Request para alguém revisar. É opcional, mas recomendado.
+
+**Se o `git pull --rebase` der conflito:** não force (`--force`). Resolva os arquivos marcados, rode `git add <arquivo>` e `git rebase --continue`. Se travar, rode `git rebase --abort` e chame quem mexeu no mesmo arquivo.
 
 ## 3. Mensagens de commit
 
@@ -69,14 +78,16 @@ fix: corrige polaridade do sensor no modo teste
 
 ## 4. Onde cada coisa fica
 
-| Pasta | Conteúdo | Quem mexe |
+| Pasta | Conteúdo | Responsável |
 |---|---|---|
-| `rtl/` | Verilog sintetizável | Verilog/firmware |
-| `sim/` | testbenches e scripts | Verilog/firmware |
-| `quartus/` | `.qpf`, `.qsf`, `.sdc` (só isso!) | Verilog/firmware |
-| `docs/hardware/` | esquemáticos, cálculos, fotos | equipe de hardware |
+| `rtl/` | Verilog sintetizável | Diogo |
+| `sim/` | testbenches e scripts | Diogo |
+| `quartus/` | `.qpf`, `.qsf`, `.sdc` (só isso!) | Diogo |
+| `docs/hardware/` | esquemáticos, cálculos, fotos | Luiz Felipe e Elian Lima |
 | `docs/` | FSM, pinagem, interface | todos |
 | `scripts/` | compilação e gravação | todos |
+
+Precisa mudar algo na área de outra pessoa? Avise no grupo antes, ou abra uma issue.
 
 ## 5. O que **nunca** vai para o Git
 
@@ -92,5 +103,5 @@ O **`.sof` da apresentação** vai como anexo de uma *Release* no GitHub (aba Re
 
 O Quartus acrescenta linhas ao `.qsf` quando você salva o projeto ou muda uma configuração pela interface.
 
-- **Você mudou um pino ou uma configuração de propósito:** faça commit, atualize `docs/pinagem.md` e explique a mudança no PR.
+- **Você mudou um pino ou uma configuração de propósito:** faça commit, atualize `docs/pinagem.md` e explique a mudança na mensagem do commit.
 - **Só abriu e compilou:** rode `git diff quartus/`. Se a diferença for só de formatação, descarte com `git restore quartus/`.

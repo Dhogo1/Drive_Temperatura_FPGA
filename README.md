@@ -128,13 +128,12 @@ Quartus Prime Lite 25.1std, compilação de 14/12/2026:
 - [x] Simulação (`sim/`, ModelSim ou Icarus)
 - [x] Relatório de síntese (seção acima)
 - [ ] Demonstração na placa, primeiro em modo teste (SW9) e depois com o LM35
-- [ ] Circuitos analógicos e dimensionamento (`docs/hardware/`)
+- [ ] Circuitos analógicos e dimensionamento (`docs/hardware/`, Luiz Felipe e Elian Lima)
 
 ## Equipe
 
 | Integrante | Responsabilidade |
 |---|---|
-| Diogo de Mello Silva | Verilog / firmware |
-| _a preencher_ | circuito LM35 + LM358 |
-| _a preencher_ | drive da ventoinha |
-| _a preencher_ | apresentação / relatório |
+| Diogo de Mello Silva | Verilog / firmware, simulação, Quartus |
+| Luiz Felipe | hardware: condicionamento do LM35 (LM358) e drive da ventoinha |
+| Elian Lima | hardware: condicionamento do LM35 (LM358) e drive da ventoinha |
