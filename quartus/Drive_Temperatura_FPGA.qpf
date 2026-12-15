@@ -1,2 +1,6 @@
-QUARTUS_VERSION = "20.1"
+QUARTUS_VERSION = "25.1"
+DATE = "20:12:20  December 14, 2026"
+
+# Revisions
+
 PROJECT_REVISION = "Drive_Temperatura_FPGA"
