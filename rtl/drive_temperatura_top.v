@@ -128,8 +128,11 @@ module drive_temperatura_top #(
     // ------------------------------------------------------------------
     // Display: binario (0..99) -> BCD -> 7 segmentos
     // ------------------------------------------------------------------
-    wire [3:0] dezena  = tempo / 7'd10;
-    wire [3:0] unidade = tempo % 7'd10;
+    // tempo <= 99, entao quociente e resto cabem em 4 bits
+    wire [6:0] dezena_7  = tempo / 7'd10;
+    wire [6:0] unidade_7 = tempo % 7'd10;
+    wire [3:0] dezena    = dezena_7[3:0];
+    wire [3:0] unidade   = unidade_7[3:0];
 
     hex7seg u_hex0 (.val(unidade), .blank(1'b0), .seg(HEX0[6:0]));
     hex7seg u_hex1 (.val(dezena),  .blank(1'b0), .seg(HEX1[6:0]));
