@@ -18,5 +18,10 @@ indent_size = 2
 [*.md]
 trim_trailing_whitespace = false
 
+# Arquivos gravados pelo Quartus: manter exatamente o formato dele
+[*.{qsf,qpf}]
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
 [*.{bat,ps1}]
 end_of_line = crlf
